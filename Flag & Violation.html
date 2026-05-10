@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Airbnb Support - Admin Panel</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23FF385C'/%3E%3Cpath d='M16 5.5c-1.3 0-2.4.6-3.1 1.6L6.4 17c-1 1.5-.6 3.5.8 4.6.6.5 1.4.7 2.1.7.5 0 1-.1 1.5-.4 1.1 2.3 3 3.8 5.2 3.8s4.1-1.5 5.2-3.8c.5.3 1 .4 1.5.4.8 0 1.5-.3 2.1-.7 1.4-1.1 1.8-3.1.8-4.6L19.1 7.1C18.4 6.1 17.3 5.5 16 5.5zm0 2c.6 0 1.1.3 1.4.8l6.5 10c.4.6.3 1.5-.3 2-.3.2-.6.4-1 .4-.3 0-.6-.1-.9-.3l-.7-.5-.4.9C19.8 22.6 18 24 16 24s-3.8-1.4-4.6-3.7l-.4-.9-.7.5c-.3.2-.6.3-.9.3-.4 0-.7-.1-1-.4-.6-.5-.7-1.4-.3-2l6.5-10c.3-.5.8-.8 1.4-.8z' fill='white'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Circular+Std:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: #222; background: #fff; }
+
+  /* USER BAR */
+  .user-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid #e0e0e0; }
+  .user-bar-left { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: #d4a373; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #fff; overflow: hidden; flex-shrink: 0; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-info { display: flex; flex-direction: column; gap: 3px; }
+  .user-name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; }
+  .copy-btn { background: none; border: 1px solid #ccc; border-radius: 6px; padding: 3px 6px; cursor: pointer; display:inline-flex; align-items:center; }
+  .copy-btn:hover { background: #f5f5f5; }
+  .restriction-link { font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: #f97316; background: linear-gradient(90deg, #f59e0b, #f97316, #ea580c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .restriction-link:hover { background: linear-gradient(90deg, #fbbf24, #fb923c, #f97316); -webkit-background-clip: text; background-clip: text; }
+  .copy-user-id { background: none; border: none; color: #222; font-size: 13px; cursor: pointer; text-decoration: underline; margin-left: 12px; }
+  .user-bar-right { display: flex; gap: 10px; }
+  .btn-outline { background: #fff; border: 1px solid #222; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-outline:hover { background: #f7f7f7; }
+  .btn-dark { background: #222; color: #fff; border: none; border-radius: 8px; padding: 8px 18px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.15s; }
+  .btn-dark:hover { background: #444; }
+
+  /* PRIMARY NAV */
+  .primary-nav { display: flex; border-bottom: 1px solid #e0e0e0; padding: 0 24px; }
+  .primary-nav a { text-decoration: none; color: #222; font-size: 14px; font-weight: 500; padding: 14px 16px; display: block; border-bottom: 2px solid transparent; transition: border-color 0.15s; white-space: nowrap; }
+  .primary-nav a:hover { border-bottom-color: #aaa; }
+  .primary-nav a.active { border-bottom: 2px solid #222; font-weight: 700; }
+
+  /* SECONDARY NAV */
+  .secondary-nav { display: flex; gap: 8px; padding: 14px 24px; border-bottom: 1px solid #e0e0e0; flex-wrap: wrap; }
+  .secondary-nav a { text-decoration: none; color: #222; font-size: 13px; padding: 6px 14px; border-radius: 20px; border: 1px solid transparent; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
+  .secondary-nav a:hover { background: #f7f7f7; border-color: #ddd; }
+  .secondary-nav a.active { border: 1.5px solid #222; font-weight: 600; }
+
+  /* CONTENT */
+  .content { display: none; }
+  .content.active { display: block; }
+
+  /* BADGES */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge-open    { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+  .badge-pending { background: #fff0e0; color: #b45309; border: 1px solid #f97316; }
+  .badge-resolved{ background: #d4edda; color: #155724; border: 1px solid #28a745; }
+  .badge-closed  { background: #e2e3e5; color: #495057; border: 1px solid #adb5bd; }
+
+  /* BUTTONS */
+  .add-flag-btn { background: #222; color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 28px; transition: background 0.15s; }
+  .add-flag-btn:hover { background: #444; }
+  .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .table-title { font-size: 20px; font-weight: 700; }
+  .open-filters-btn { background: #fff; border: 1px solid #222; border-radius: 8px; padding: 9px 18px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .open-filters-btn:hover { background: #f7f7f7; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1.5px solid #222; }
+  th { text-align: left; font-size: 13px; font-weight: 600; padding: 10px 12px 10px 0; color: #222; }
+  tbody tr { border-bottom: 1px solid #e0e0e0; transition: background 0.1s; }
+  tbody tr:hover { background: #fafafa; }
+  td { padding: 14px 12px 14px 0; font-size: 14px; vertical-align: top; }
+  .time { display: block; color: #666; font-size: 12px; margin-top: 2px; }
+  .trunc { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+  .delete-btn { background: #fff; border: 1px solid #ccc; border-radius: 7px; padding: 7px 16px; font-size: 13px; cursor: pointer; font-weight: 500; transition: background 0.15s, border-color 0.15s; white-space: nowrap; }
+  .delete-btn:hover { background: #fff0ef; border-color: #e00; color: #c00; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; justify-content: center; align-items: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: #fff; border-radius: 14px; padding: 32px; width: 480px; max-width: 95vw; box-shadow: 0 8px 40px rgba(0,0,0,0.18); }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .modal label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #444; }
+  .modal select, .modal textarea { width: 100%; border: 1px solid #ccc; border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: inherit; margin-bottom: 16px; outline: none; transition: border-color 0.15s; }
+  .modal select:focus, .modal textarea:focus { border-color: #222; }
+  .modal textarea { resize: vertical; min-height: 90px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+  /* FILTER PANEL */
+  .filter-panel { display: none; background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+  .filter-panel.open { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .filter-group { display: flex; flex-direction: column; gap: 6px; }
+  .filter-group label { font-size: 12px; font-weight: 600; color: #555; }
+  .filter-group select, .filter-group input { border: 1px solid #ccc; border-radius: 7px; padding: 8px 12px; font-size: 13px; font-family: inherit; outline: none; min-width: 160px; }
+  .filter-apply { background: #222; color: #fff; border: none; border-radius: 7px; padding: 9px 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .filter-apply:hover { background: #444; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 28px; right: 28px; background: #222; color: #fff; padding: 13px 22px; border-radius: 9px; font-size: 14px; z-index: 200; opacity: 0; transform: translateY(10px); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .sub-pad { padding: 24px; }
+</style>
+</head>
+<body>
+
+<!-- USER BAR -->
+<div class="user-bar">
+  <div class="user-bar-left">
+    <div class="avatar">
+  <img src="img.jpeg" alt="Adi S." />
+</div>
+    <div class="user-info">
+      <div class="user-name">
+        Adi S.
+        <button class="copy-btn" onclick="copyToClipboard('ChrisC_ID_001')" title="Copy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;">
+          <circle cx="12" cy="12" r="10" fill="#dd0000"/>
+          <line x1="5" y1="5" x2="19" y2="19" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <a href="#" class="restriction-link">Limited use of Airbnb with 6 restrictions and 3 violations</a>
+        <button class="copy-user-id" onclick="copyToClipboard('ChrisC_ID_001')">Copy User ID</button>
+      </div>
+    </div>
+  </div>
+  <div class="user-bar-right">
+    <button class="btn-outline">Personal information</button>
+    <button class="btn-dark">More Actions &rsaquo;</button>
+  </div>
+</div>
+
+<!-- PRIMARY NAV -->
+<nav class="primary-nav">
+  <a href="#" onclick="switchPrimary(event,'overview')">Overview</a>
+  <a href="#" onclick="switchPrimary(event,'account')">Account</a>
+  <a href="#" onclick="switchPrimary(event,'support')" class="active">Support</a>
+  <a href="#" onclick="switchPrimary(event,'hosting')">Hosting</a>
+  <a href="#" onclick="switchPrimary(event,'traveling')">Traveling</a>
+  <a href="#" onclick="switchPrimary(event,'payments')">Payments &amp; Credits</a>
+  <a href="#" onclick="switchPrimary(event,'payout')">Payout Preferences</a>
+  <a href="#" onclick="switchPrimary(event,'communications')">Communications</a>
+</nav>
+
+<!-- ══════════ SUPPORT PANEL ══════════ -->
+<div id="panel-support" class="content active">
+  <div class="secondary-nav">
+    <a href="#" onclick="switchSecondary(event,'tickets')" id="sec-tickets">Tickets and Cases</a>
+    <a href="#" onclick="switchSecondary(event,'resolutions')" id="sec-resolutions">Resolutions</a>
+    <a href="#" onclick="switchSecondary(event,'admin')" id="sec-admin" class="active">Admin flags</a>
+    <a href="#" onclick="switchSecondary(event,'userblocks')" id="sec-userblocks">User blocks</a>
+    <a href="#" onclick="switchSecondary(event,'aircover')" id="sec-aircover">Aircover for Hosts</a>
+    <a href="#" onclick="switchSecondary(event,'airlocks')" id="sec-airlocks">Airlocks</a>
+  </div>
+
+  <!-- ── TICKETS ── -->
+  <div id="sub-tickets" class="sub-pad" style="display:none;">
+    <div class="table-header">
+      <div class="table-title">Tickets and Cases <span style="font-size:16px;font-weight:400;color:#666;">(14)</span></div>
+      <button class="open-filters-btn">Open filters &rsaquo;</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Ticket ID</th><th>Subject</th><th>Status</th><th>Created</th><th>Last Updated</th><th>Assigned To</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-10482931</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Guest requesting refund for cancellation policy dispute">Guest requesting refund for cancellation policy dispute</span></td>
+          <td><span class="badge badge-open">Open</span></td>
+          <td>Apr 28, 2024<span class="time">10:14AM GMT+1</span></td>
+          <td>Apr 30, 2024<span class="time">3:45PM GMT+1</span></td>
+          <td>Harlene Quijano</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-10391847</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Account access issue — user locked out after verification">Account access issue — user locked out after verification</span></td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td>Mar 15, 2024<span class="time">8:02AM GMT+1</span></td>
+          <td>Mar 17, 2024<span class="time">11:30AM GMT+1</span></td>
+          <td>Arfat Shaikh</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-10284756</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Host reported property damage by guest">Host reported property damage by guest</span></td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Feb 20, 2024<span class="time">2:30PM GMT+1</span></td>
+          <td>Feb 25, 2024<span class="time">9:10AM GMT+1</span></td>
+          <td>Rita Brandão</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-10175623</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Payout not received for reservation #HM994321">Payout not received for reservation #HM994321</span></td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Jan 10, 2024<span class="time">5:55PM GMT+1</span></td>
+          <td>Jan 14, 2024<span class="time">4:20PM GMT+1</span></td>
+          <td>Ashish Parihar</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-10063412</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Listing removed without notice — appeal submitted">Listing removed without notice — appeal submitted</span></td>
+          <td><span class="badge badge-closed">Closed</span></td>
+          <td>Dec 03, 2023<span class="time">12:00PM GMT+1</span></td>
+          <td>Dec 10, 2023<span class="time">6:45PM GMT+1</span></td>
+          <td>Irish Aruta</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-09984201</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Guest complaint about inaccurate listing description">Guest complaint about inaccurate listing description</span></td>
+          <td><span class="badge badge-closed">Closed</span></td>
+          <td>Nov 18, 2023<span class="time">9:30AM GMT+1</span></td>
+          <td>Nov 22, 2023<span class="time">2:15PM GMT+1</span></td>
+          <td>Angel Dawkins</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-09871345</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Identity verification failed — manual review requested">Identity verification failed — manual review requested</span></td>
+          <td><span class="badge badge-open">Open</span></td>
+          <td>Oct 29, 2023<span class="time">3:18PM GMT+1</span></td>
+          <td>Oct 31, 2023<span class="time">10:05AM GMT+1</span></td>
+          <td>Vijaysingh Negi</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-09762890</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Double booking conflict on listing #BNB556123">Double booking conflict on listing #BNB556123</span></td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Sep 14, 2023<span class="time">7:44AM GMT+1</span></td>
+          <td>Sep 16, 2023<span class="time">5:30PM GMT+1</span></td>
+          <td>Cristian Rengifo</td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">TK-09651234</a></td>
+          <td><span class="trunc" style="max-width:320px;" title="Safety concern reported by guest — host unresponsive">Safety concern reported by guest — host unresponsive</span></td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td>Aug 22, 2023<span class="time">11:55AM GMT+1</span></td>
+          <td>Aug 24, 2023<span class="time">8:00AM GMT+1</span></td>
+          <td>Devendra Rana</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── RESOLUTIONS ── -->
+  <div id="sub-resolutions" class="sub-pad" style="display:none;">
+    <div class="table-header">
+      <div class="table-title">Resolutions <span style="font-size:16px;font-weight:400;color:#666;">(9)</span></div>
+      <button class="open-filters-btn">Open filters &rsaquo;</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Case ID</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th><th>Date</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-20482011</a></td>
+          <td>Refund</td>
+          <td><span class="trunc" title="Guest refund issued for early checkout due to maintenance issue at property">Guest refund issued for early checkout due to maintenance issue...</span></td>
+          <td style="color:#155724;font-weight:600;">$240.00</td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Apr 10, 2024<span class="time">11:20AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-19374820</a></td>
+          <td>Damage Claim</td>
+          <td><span class="trunc" title="Host claimed guest damaged furniture during reservation HM44821">Host claimed guest damaged furniture during reservation HM448...</span></td>
+          <td style="color:#c13515;font-weight:600;">$850.00</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td>Mar 02, 2024<span class="time">9:45AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-18265734</a></td>
+          <td>Refund</td>
+          <td><span class="trunc" title="Partial refund for listing amenities not as described in booking">Partial refund for listing amenities not as described in booking</span></td>
+          <td style="color:#155724;font-weight:600;">$120.00</td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Jan 28, 2024<span class="time">4:10PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-17182930</a></td>
+          <td>Chargeback</td>
+          <td><span class="trunc" title="Guest initiated chargeback via bank for reservation HM33192">Guest initiated chargeback via bank for reservation HM33192...</span></td>
+          <td style="color:#c13515;font-weight:600;">$375.00</td>
+          <td><span class="badge badge-closed">Closed</span></td>
+          <td>Dec 15, 2023<span class="time">2:30PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-16091845</a></td>
+          <td>Refund</td>
+          <td><span class="trunc" title="Full refund issued due to host cancellation 2 days before check-in">Full refund issued due to host cancellation 2 days before check-in</span></td>
+          <td style="color:#155724;font-weight:600;">$610.00</td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Nov 05, 2023<span class="time">8:55AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-15004712</a></td>
+          <td>Damage Claim</td>
+          <td><span class="trunc" title="Host filed for broken appliance replacement post checkout">Host filed for broken appliance replacement post checkout</span></td>
+          <td style="color:#c13515;font-weight:600;">$430.00</td>
+          <td><span class="badge badge-closed">Closed</span></td>
+          <td>Sep 22, 2023<span class="time">1:15PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-13893601</a></td>
+          <td>Refund</td>
+          <td><span class="trunc" title="Guest reported property was not cleaned prior to check-in — partial refund">Guest reported property was not cleaned prior to check-in...</span></td>
+          <td style="color:#155724;font-weight:600;">$95.00</td>
+          <td><span class="badge badge-resolved">Resolved</span></td>
+          <td>Aug 08, 2023<span class="time">6:30PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">RC-12782490</a></td>
+          <td>Chargeback</td>
+          <td><span class="trunc" title="Unauthorized payment dispute — card used without owner consent">Unauthorized payment dispute — card used without owner consent</span></td>
+          <td style="color:#c13515;font-weight:600;">$520.00</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td>Jul 14, 2023<span class="time">3:00PM GMT+1</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── ADMIN FLAGS ── -->
+  <div id="sub-admin" class="sub-pad" style="display:block;">
+    <button class="add-flag-btn" onclick="openModal()">Add admin flag</button>
+    <div class="table-header">
+      <div class="table-title">Admin flags (<span id="flag-count">13</span>)</div>
+      <button class="open-filters-btn" onclick="toggleFilters()">Open filters &rsaquo;</button>
+    </div>
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-group"><label>Name</label><select><option>All</option><option>Note</option><option>Flag</option></select></div>
+      <div class="filter-group"><label>Author</label><input type="text" placeholder="Search author..."/></div>
+      <div class="filter-group"><label>Date From</label><input type="date"/></div>
+      <div class="filter-group"><label>Date To</label><input type="date"/></div>
+      <button class="filter-apply" onclick="applyFilter()">Apply</button>
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Details</th><th>Created</th><th>Author</th><th>Action</th></tr></thead>
+      <tbody id="flagsTable">
+      <tr><td>Warning</td><td><span class="trunc" title="User warned about attempting to circumvent Airbnb payment system via direct bank transfer">User warned about attempting to circumvent Airbnb pa...</span></td><td>Apr 30, 2026<span class="time">9:18AM GMT+1</span></td><td>Harlene Quijano</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Account limited from creating new listings pending outcome of open Trust & Safety review">Account limited from creating new listings pending o...</span></td><td>Apr 29, 2026<span class="time">8:10AM GMT+1</span></td><td>Priya Kapoor</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Violation</td><td><span class="trunc" title="Listing suspended after 3rd confirmed review manipulation complaint within 90 days">Listing suspended after 3rd confirmed review manipul...</span></td><td>Apr 02, 2026<span class="time">1:44PM GMT+1</span></td><td>Mohamed El-Amin</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Messaging restricted after automated system detected pattern of off-platform communication">Messaging restricted after automated system detected...</span></td><td>May 25, 2023<span class="time">6:35PM GMT+1</span></td><td>Tomasz Wierzbicki</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Warning</td><td><span class="trunc" title="Account flagged for suspicious login activity from 3 different countries in 24 hours">Account flagged for suspicious login activity from 3...</span></td><td>Mar 03, 2026<span class="time">11:48PM GMT+1</span></td><td>Rita Brandão</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Host payout temporarily held: unresolved guest complaint exceeding $500 under investigation">Host payout temporarily held: unresolved guest compl...</span></td><td>Apr 18, 2023<span class="time">7:48AM GMT+1</span></td><td>Ashish Parihar</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Full account restriction applied by Trust & Safety — awaiting legal team clearance">Full account restriction applied by Trust & Safety —...</span></td><td>Jan 15, 2023<span class="time">3:30PM GMT+1</span></td><td>Mohamed El-Amin</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Warning</td><td><span class="trunc" title="Noise complaint escalated to admin level after 4 guest reports within single calendar month">Noise complaint escalated to admin level after 4 gue...</span></td><td>Mar 05, 2023<span class="time">8:55AM GMT+1</span></td><td>Priya Kapoor</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Payout hold applied pending verification of updated bank account details provided by host">Payout hold applied pending verification of updated ...</span></td><td>Mar 01, 2026<span class="time">4:15PM GMT+1</span></td><td>Sanjay Mehta</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Warning</td><td><span class="trunc" title="Second written warning issued for violating guest communication policy — case A10192">Second written warning issued for violating guest co...</span></td><td>Feb 04, 2026<span class="time">10:00AM GMT+1</span></td><td>Priya Kapoor</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Restriction</td><td><span class="trunc" title="Booking capability restricted for 14 days following unresolved resolution center dispute">Booking capability restricted for 14 days following ...</span></td><td>Dec 20, 2025<span class="time">5:22PM GMT+1</span></td><td>Tomasz Wierzbicki</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Violation</td><td><span class="trunc" title="Photo review failed — listing images found to be heavily edited and misrepresentative">Photo review failed — listing images found to be hea...</span></td><td>Sep 15, 2023<span class="time">6:55PM GMT+1</span></td><td>Angel Dawkins</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Violation</td><td><span class="trunc" title="Illegal activity reported by guest during stay at listing BNB-33291 — case opened">Illegal activity reported by guest during stay at li...</span></td><td>Jun 12, 2023<span class="time">2:22PM GMT+1</span></td><td>Mohamed El-Amin</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── USER BLOCKS ── -->
+  <div id="sub-userblocks" class="sub-pad" style="display:none;">
+    <div class="table-header">
+      <div class="table-title">User Blocks <span style="font-size:16px;font-weight:400;color:#666;">(0)</span></div>
+      <button class="open-filters-btn">Open filters &rsaquo;</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Blocked User</th><th>User ID</th><th>Reason</th><th>Blocked By</th><th>Date</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── AIRCOVER FOR HOSTS ── -->
+  <div id="sub-aircover" class="sub-pad" style="display:none;">
+    <div class="table-header">
+      <div class="table-title">Aircover for Hosts <span style="font-size:16px;font-weight:400;color:#666;">(6)</span></div>
+      <button class="open-filters-btn">Open filters &rsaquo;</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Claim ID</th><th>Reservation</th><th>Claim Type</th><th>Description</th><th>Amount</th><th>Status</th><th>Date Filed</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-88201934</a></td>
+          <td>HM-994321</td>
+          <td>Property Damage</td>
+          <td><span class="trunc" title="Guest caused water damage to master bedroom ceiling during stay">Guest caused water damage to master bedroom ceiling...</span></td>
+          <td style="font-weight:600;">$1,200.00</td>
+          <td><span class="badge badge-open">Under Review</span></td>
+          <td>Apr 22, 2024<span class="time">9:00AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-77182845</a></td>
+          <td>HM-881204</td>
+          <td>Theft</td>
+          <td><span class="trunc" title="Host reported missing electronics after guest checkout">Host reported missing electronics after guest checkout</span></td>
+          <td style="font-weight:600;">$780.00</td>
+          <td><span class="badge badge-resolved">Approved</span></td>
+          <td>Feb 14, 2024<span class="time">2:30PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-66073712</a></td>
+          <td>HM-770983</td>
+          <td>Property Damage</td>
+          <td><span class="trunc" title="Broken furniture and stained carpets reported post checkout">Broken furniture and stained carpets reported post checkout</span></td>
+          <td style="font-weight:600;">$450.00</td>
+          <td><span class="badge badge-resolved">Approved</span></td>
+          <td>Dec 08, 2023<span class="time">10:45AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-55964628</a></td>
+          <td>HM-663871</td>
+          <td>Unauthorized Pets</td>
+          <td><span class="trunc" title="Guest brought pets despite no-pets policy, deep cleaning required">Guest brought pets despite no-pets policy, deep cleaning...</span></td>
+          <td style="font-weight:600;">$320.00</td>
+          <td><span class="badge badge-closed">Denied</span></td>
+          <td>Oct 19, 2023<span class="time">4:15PM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-44855541</a></td>
+          <td>HM-552760</td>
+          <td>Property Damage</td>
+          <td><span class="trunc" title="Smashed window pane in living area reported by host">Smashed window pane in living area reported by host</span></td>
+          <td style="font-weight:600;">$290.00</td>
+          <td><span class="badge badge-resolved">Approved</span></td>
+          <td>Aug 27, 2023<span class="time">7:30AM GMT+1</span></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AC-33746457</a></td>
+          <td>HM-441649</td>
+          <td>Excess Cleaning</td>
+          <td><span class="trunc" title="Property left in severely unsanitary condition after unauthorized party">Property left in severely unsanitary condition after party...</span></td>
+          <td style="font-weight:600;">$560.00</td>
+          <td><span class="badge badge-pending">Pending Docs</span></td>
+          <td>Jul 11, 2023<span class="time">1:00PM GMT+1</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── AIRLOCKS ── -->
+  <div id="sub-airlocks" class="sub-pad" style="display:none;">
+    <div class="table-header">
+      <div class="table-title">Airlocks <span style="font-size:16px;font-weight:400;color:#666;">(4)</span></div>
+      <button class="open-filters-btn">Open filters &rsaquo;</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Airlock ID</th><th>Trigger Reason</th><th>Details</th><th>Initiated By</th><th>Start Date</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AL-5503921</a></td>
+          <td>Fraud Detection</td>
+          <td><span class="trunc" title="Automated risk system flagged unusual login from new device in different country">Automated risk system flagged unusual login from new device...</span></td>
+          <td>Risk System (Auto)</td>
+          <td>Apr 30, 2024<span class="time">5:12AM GMT+1</span></td>
+          <td><span class="badge badge-open">Active</span></td>
+          <td><button class="delete-btn" onclick="deleteRow(this)">Release</button></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AL-4492834</a></td>
+          <td>Policy Violation</td>
+          <td><span class="trunc" title="Account locked pending review of reported ToS violation by trust team">Account locked pending ToS violation review by trust team...</span></td>
+          <td>Harlene Quijano</td>
+          <td>Mar 08, 2024<span class="time">10:00AM GMT+1</span></td>
+          <td><span class="badge badge-resolved">Released</span></td>
+          <td><button class="delete-btn" onclick="deleteRow(this)">Remove</button></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AL-3381747</a></td>
+          <td>ID Verification Failure</td>
+          <td><span class="trunc" title="User failed identity verification 3 consecutive times, manual review required">User failed identity verification 3 consecutive times...</span></td>
+          <td>Verification System (Auto)</td>
+          <td>Jan 22, 2024<span class="time">3:30PM GMT+1</span></td>
+          <td><span class="badge badge-resolved">Released</span></td>
+          <td><button class="delete-btn" onclick="deleteRow(this)">Remove</button></td>
+        </tr>
+        <tr>
+          <td><a href="#" style="color:#222;font-weight:600;text-decoration:underline;">AL-2270660</a></td>
+          <td>Chargeback Abuse</td>
+          <td><span class="trunc" title="Multiple chargebacks filed within 60 days — account held for investigation">Multiple chargebacks filed within 60 days — account held...</span></td>
+          <td>Arfat Shaikh</td>
+          <td>Oct 11, 2023<span class="time">8:45AM GMT+1</span></td>
+          <td><span class="badge badge-closed">Closed</span></td>
+          <td><button class="delete-btn" onclick="deleteRow(this)">Remove</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- OTHER PRIMARY PANELS -->
+<div id="panel-overview" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Overview</h2><p>User overview information will appear here.</p></div></div>
+<div id="panel-account" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Account</h2><p>Account details will appear here.</p></div></div>
+<div id="panel-hosting" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Hosting</h2><p>Hosting information will appear here.</p></div></div>
+<div id="panel-traveling" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Traveling</h2><p>Traveling information will appear here.</p></div></div>
+<div id="panel-payments" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Payments &amp; Credits</h2><p>Payment details will appear here.</p></div></div>
+<div id="panel-payout" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Payout Preferences</h2><p>Payout preferences will appear here.</p></div></div>
+<div id="panel-communications" class="content"><div style="padding:60px 24px;text-align:center;color:#888;"><h2 style="font-size:20px;margin-bottom:10px;color:#444;">Communications</h2><p>Communication history will appear here.</p></div></div>
+
+<!-- ADD FLAG MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h3>Add admin flag</h3>
+    <label>Flag Type</label>
+    <select id="flagType"><option>Note</option><option>Warning</option><option>Restriction</option><option>Violation</option></select>
+    <label>Details</label>
+    <textarea id="flagDetails" placeholder="Enter flag details..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn-dark" onclick="addFlag()">Add flag</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  function switchPrimary(e, id) {
+    e.preventDefault();
+    document.querySelectorAll('.primary-nav a').forEach(a => a.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('.content').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+
+  function switchSecondary(e, id) {
+    e.preventDefault();
+    document.querySelectorAll('.secondary-nav a').forEach(a => a.classList.remove('active'));
+    e.target.classList.add('active');
+    ['tickets','resolutions','admin','userblocks','aircover','airlocks'].forEach(s => {
+      document.getElementById('sub-' + s).style.display = 'none';
+    });
+    document.getElementById('sub-' + id).style.display = 'block';
+  }
+
+  function toggleFilters() {
+    document.getElementById('filterPanel').classList.toggle('open');
+  }
+  function applyFilter() {
+    showToast('Filters applied');
+    document.getElementById('filterPanel').classList.remove('open');
+  }
+
+  function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.getElementById('flagDetails').value = '';
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function addFlag() {
+    const type = document.getElementById('flagType').value;
+    const details = document.getElementById('flagDetails').value.trim();
+    if (!details) { showToast('Please enter flag details'); return; }
+    const now = new Date();
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dateStr = months[now.getMonth()] + ' ' + String(now.getDate()).padStart(2,'0') + ', ' + now.getFullYear();
+    const h = now.getHours(), m = String(now.getMinutes()).padStart(2,'0');
+    const timeStr = (h % 12 || 12) + ':' + m + (h >= 12 ? 'PM' : 'AM') + ' GMT+1';
+    const tbody = document.getElementById('flagsTable');
+    const tr = document.createElement('tr');
+    const short = details.length > 50 ? details.substring(0,50)+'...' : details;
+    tr.innerHTML = `<td>${type}</td><td><span class="trunc" title="${details}">${short}</span></td><td>${dateStr}<span class="time">${timeStr}</span></td><td>Admin User</td><td><button class="delete-btn" onclick="deleteRow(this)">Delete</button></td>`;
+    tbody.insertBefore(tr, tbody.firstChild);
+    updateCount(1);
+    closeModal();
+    showToast('Admin flag added');
+  }
+
+  function deleteRow(btn) {
+    if (confirm('Are you sure you want to delete this Flag?')) {
+      btn.closest('tr').remove();
+      updateCount(-1);
+      showToast('Flag deleted');
+    }
+  }
+  function updateCount(d) {
+    const el = document.getElementById('flag-count');
+    if (el) el.textContent = parseInt(el.textContent) + d;
+  }
+
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied: ' + text));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>
